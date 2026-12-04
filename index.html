@@ -185,9 +185,940 @@ details{background:var(--card);border:1px solid var(--bd);border-radius:8px;marg
 <div hidden><h2>old</h2><p class="s"><b>Part 2:</b> Unit 3 (RA, SQL, joins, constraints, FK cascade, stored procedure) and Unit 2 (ER designs, weak entity, cardinality). <b>Part 3:</b> Unit 1 (three-schema, data independence, DBMS, DBA, Codd), the study schedule with skip list, and the last-30-minutes cheat sheet.</p></div>
 
 <script>
-var N=[["Top 10","t0"],["Prediction","t1"],["Unit 1","u1"],["Unit 2","u2"],["Unit 3","u3"],["Unit 4","t4"],["Unit 5","t5"],["Plan","pl"],["Cheat sheet","ch"]];
-var nv=document.getElementById("nv");
-N.forEach(function(x,i){var b=document.createElement("button");b.textContent=x[0];if(!i)b.className="on";b.onclick=function(){go(x[1],b)};nv.appendChild(b)});
-function go(id,b){document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("on")});document.getElementById(id).classList.add("on");nv.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});b.classList.add("on")}
-function sr(){var v=document.getElementById("q").value.toLowerCase();document.querySelectorAll("details").forEach(function(d){var m=!v||d.textContent.toLowerCase().indexOf(v)>-1;d.style.display=m?"":"none";d.open=!!v&&m});document.querySelectorAll(".tab").forEach(function(t,i){if(v)t.classList.add("on");else if(i)t.classList.remove("on")});if(!v){nv.querySelectorAll("button").forEach(function(x,i){x.classList.toggle("on",i==0)})}}
+  
+/* ==========================================
+   TCS-503 DBMS STUDY HUB
+   Complete replacement for the old script
+========================================== */
+
+const studyStyle = document.createElement("style");
+
+studyStyle.textContent = `
+:root {
+    --bg: #f5f6fa;
+    --fg: #202438;
+    --mut: #788096;
+    --card: #ffffff;
+    --ac: #6258dc;
+    --bd: #e5e7ef;
+    --soft: #eeedff;
+    --green: #15966a;
+}
+
+:root[data-theme="dark"] {
+    --bg: #111521;
+    --fg: #eff1f8;
+    --mut: #a0a9bb;
+    --card: #1d2535;
+    --ac: #a197ff;
+    --bd: #30394b;
+    --soft: #302c50;
+    --green: #55d6a1;
+}
+
+@media(prefers-color-scheme:dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #111521;
+        --fg: #eff1f8;
+        --mut: #a0a9bb;
+        --card: #1d2535;
+        --ac: #a197ff;
+        --bd: #30394b;
+        --soft: #302c50;
+        --green: #55d6a1;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    max-width: 1150px;
+    margin: auto;
+    padding: 28px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: Inter, system-ui, sans-serif;
+    line-height: 1.65;
+    transition: background .25s, color .25s;
+}
+
+h1 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin: 5px 0;
+}
+
+h2 {
+    font-size: 19px;
+    font-weight: 750;
+    margin: 24px 0 12px;
+}
+
+h3 {
+    font-size: 16px;
+}
+
+.study-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--ac);
+}
+
+.welcome-text {
+    color: var(--mut);
+    font-size: 14px;
+}
+
+.exam-pill {
+    background: var(--soft);
+    color: var(--ac);
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.warn {
+    border: 1px solid var(--bd);
+    border-left: 4px solid #d99131;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 14px 17px;
+    color: var(--mut);
+    font-size: 13px;
+}
+
+.study-dashboard {
+    background: var(--card);
+    border: 1px solid var(--bd);
+    border-radius: 18px;
+    padding: 23px;
+    margin: 22px 0;
+}
+
+.dashboard-title {
+    font-size: 19px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.dashboard-subtitle {
+    color: var(--mut);
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.study-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+    margin: 20px 0;
+}
+
+.study-stat {
+    padding: 17px;
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 13px;
+}
+
+.study-stat span {
+    display: block;
+    font-size: 12px;
+    color: var(--mut);
+}
+
+.study-stat strong {
+    display: block;
+    font-size: 29px;
+    font-weight: 800;
+    color: var(--ac);
+    margin: 4px 0;
+}
+
+.study-stat small {
+    color: var(--mut);
+    font-size: 11px;
+}
+
+.progress-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.progress-heading span {
+    color: var(--mut);
+}
+
+.progress-track {
+    height: 9px;
+    border-radius: 20px;
+    background: var(--bd);
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--ac);
+    border-radius: 20px;
+    transition: width .4s ease;
+}
+
+.study-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 19px;
+}
+
+.study-actions button {
+    border: 1px solid var(--bd);
+    background: var(--bg);
+    color: var(--fg);
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.study-actions button:hover {
+    border-color: var(--ac);
+    color: var(--ac);
+    transform: translateY(-2px);
+}
+
+.study-actions .primary-action {
+    background: var(--ac);
+    color: white;
+    border-color: var(--ac);
+}
+
+.search-box {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--fg);
+    font-size: 14px;
+    outline: none;
+    margin: 15px 0 3px;
+}
+
+.search-box:focus {
+    border-color: var(--ac);
+    box-shadow: 0 0 0 3px var(--soft);
+}
+
+.search-hint {
+    font-size: 12px;
+    color: var(--mut);
+    margin-bottom: 14px;
+}
+
+nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    padding: 12px 0;
+    margin: 6px 0 20px;
+    scrollbar-width: thin;
+}
+
+nav button {
+    flex: none;
+    padding: 9px 15px;
+    border: 1px solid var(--bd);
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--fg);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+nav button.on {
+    background: var(--ac);
+    color: white;
+    border-color: var(--ac);
+}
+
+.tab {
+    display: none;
+}
+
+.tab.on {
+    display: block;
+    animation: appear .25s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+details {
+    background: var(--card);
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    padding: 14px 17px;
+    margin: 11px 0;
+    transition: .2s;
+}
+
+details:hover {
+    border-color: var(--ac);
+}
+
+details[open] {
+    border-color: var(--ac);
+}
+
+summary {
+    cursor: pointer;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+details p {
+    margin: 12px 0;
+}
+
+details.is-completed {
+    border-left: 4px solid var(--green);
+}
+
+.done-button {
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    color: var(--mut);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-top: 12px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.done-button.completed {
+    background: var(--soft);
+    border-color: var(--green);
+    color: var(--green);
+}
+
+.w {
+    overflow-x: auto;
+    border-radius: 10px;
+    margin: 12px 0;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 550px;
+    font-size: 13px;
+    background: var(--card);
+}
+
+td, th {
+    border: 1px solid var(--bd);
+    padding: 9px;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: var(--soft);
+}
+
+.m {
+    color: var(--mut);
+}
+
+code {
+    background: var(--bg);
+    border-radius: 4px;
+    padding: 2px 5px;
+    overflow-wrap: anywhere;
+}
+
+.f {
+    color: #df922b;
+}
+
+.topic-highlight {
+    border-color: var(--ac) !important;
+    box-shadow: 0 0 0 3px var(--soft);
+}
+
+.focus-mode .study-header,
+.focus-mode .study-dashboard,
+.focus-mode .warn {
+    display: none;
+}
+
+.focus-mode {
+    max-width: 900px;
+}
+
+.no-results {
+    padding: 20px;
+    color: var(--mut);
+    text-align: center;
+}
+
+@media(max-width:650px) {
+    body {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .study-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .study-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .study-dashboard {
+        padding: 15px;
+    }
+
+    .progress-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .study-actions button {
+        flex: 1 1 40%;
+    }
+}
+`;
+
+document.head.appendChild(studyStyle);
+
+// Page title
+document.title = "TCS-503 DBMS | Study Hub";
+
+// Navigation configuration
+const N = [
+    ["Top 10", "t0"],
+    ["Prediction", "t1"],
+    ["Unit 1", "u1"],
+    ["Unit 2", "u2"],
+    ["Unit 3", "u3"],
+    ["Unit 4", "t4"],
+    ["Unit 5", "t5"],
+    ["Plan", "pl"],
+    ["Cheat sheet", "ch"]
+];
+
+const nv = document.getElementById("nv");
+
+let activeTab = "t0";
+
+const STORAGE_KEY = "dbmsStudyProgress_v2";
+
+// Create modern welcome header
+const oldHeading = document.querySelector("h1");
+
+if (oldHeading) {
+    const header = document.createElement("header");
+    header.className = "study-header";
+
+    const headingContent = document.createElement("div");
+
+    headingContent.innerHTML = `
+        <div class="eyebrow">TCS-503 / SEMESTER V</div>
+        <h1>DBMS Study Hub</h1>
+        <div class="welcome-text">
+            Learn concepts. Practice questions. Track your progress.
+        </div>
+    `;
+
+    const pill = document.createElement("span");
+    pill.className = "exam-pill";
+    pill.textContent = "● Exam Preparation";
+
+    header.append(headingContent, pill);
+    oldHeading.replaceWith(header);
+}
+
+// Create dashboard
+const dashboard = document.createElement("section");
+
+dashboard.className = "study-dashboard";
+
+dashboard.innerHTML = `
+    <div>
+        <div class="dashboard-title">Your Study Overview</div>
+        <div class="dashboard-subtitle">
+            Small progress every day makes a big difference.
+        </div>
+    </div>
+
+    <div class="study-stats">
+
+        <div class="study-stat">
+            <span>Total Topics</span>
+            <strong id="topicTotal">0</strong>
+            <small>Available to study</small>
+        </div>
+
+        <div class="study-stat">
+            <span>Completed</span>
+            <strong id="completedTotal">0</strong>
+            <small>Topics learned</small>
+        </div>
+
+        <div class="study-stat">
+            <span>Progress</span>
+            <strong id="progressPercentage">0%</strong>
+            <small>Overall completion</small>
+        </div>
+
+    </div>
+
+    <div class="progress-heading">
+        <strong>Your learning progress</strong>
+        <span id="progressLabel">0 of 0 topics completed</span>
+    </div>
+
+    <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="study-actions">
+        <button class="primary-action" id="surpriseButton">
+            ✦ Surprise me
+        </button>
+
+        <button id="focusButton">
+            ◉ Focus mode
+        </button>
+
+        <button id="themeButton">
+            ◐ Dark / Light
+        </button>
+
+        <button id="resetButton">
+            ↺ Reset progress
+        </button>
+    </div>
+`;
+
+// Insert dashboard after original warning
+const warning = document.querySelector(".warn");
+
+if (warning) {
+    warning.insertAdjacentElement("afterend", dashboard);
+} else {
+    document.body.insertBefore(dashboard, nv);
+}
+
+// Enhance existing search
+const search = document.getElementById("q");
+
+search.classList.add("search-box");
+
+search.placeholder =
+    "Search questions, topics, ACID, normalization, SQL...";
+
+search.setAttribute("aria-label", "Search DBMS study topics");
+
+const searchHint = document.createElement("div");
+
+searchHint.className = "search-hint";
+searchHint.textContent =
+    "Search through all units and find exactly what you need.";
+
+search.insertAdjacentElement("afterend", searchHint);
+
+// Create navigation
+N.forEach(function(item, index) {
+    const button = document.createElement("button");
+
+    button.textContent = item[0];
+
+    if (index === 0) {
+        button.classList.add("on");
+    }
+
+    button.addEventListener("click", function() {
+        search.value = "";
+        sr();
+        go(item[1], button);
+    });
+
+    nv.appendChild(button);
+});
+
+// Navigate between tabs
+function go(id, button) {
+    activeTab = id;
+
+    document.querySelectorAll(".tab").forEach(function(tab) {
+        tab.classList.toggle("on", tab.id === id);
+    });
+
+    nv.querySelectorAll("button").forEach(function(btn) {
+        btn.classList.remove("on");
+    });
+
+    if (button) {
+        button.classList.add("on");
+    }
+}
+
+// Load saved progress
+function getCompleted() {
+    try {
+        const value = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        return Array.isArray(value) ? value : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function saveCompleted(items) {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch (error) {
+        alert("Your browser could not save your progress.");
+    }
+}
+
+// Add completion buttons to questions
+function initializeTopics() {
+    document.querySelectorAll(".tab details").forEach(function(topic) {
+
+        if (topic.querySelector(".done-button")) return;
+
+        const summary = topic.querySelector("summary");
+
+        if (!summary) return;
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "done-button";
+
+        function updateButton() {
+            const completed = getCompleted();
+
+            const isDone = completed.includes(
+                summary.textContent.trim()
+            );
+
+            topic.classList.toggle("is-completed", isDone);
+
+            button.classList.toggle("completed", isDone);
+
+            button.textContent = isDone
+                ? "✓ Completed"
+                : "Mark as learned";
+        }
+
+        button.addEventListener("click", function() {
+            let completed = getCompleted();
+
+            const name = summary.textContent.trim();
+
+            if (completed.includes(name)) {
+                completed = completed.filter(function(item) {
+                    return item !== name;
+                });
+            } else {
+                completed.push(name);
+            }
+
+            saveCompleted(completed);
+
+            updateButton();
+            updateProgress();
+        });
+
+        topic.appendChild(button);
+
+        updateButton();
+    });
+
+    updateProgress();
+}
+
+// Update the dashboard
+function updateProgress() {
+    const topics = document.querySelectorAll(".tab details");
+    const completed = getCompleted();
+
+    const total = topics.length;
+
+    let done = 0;
+
+    topics.forEach(function(topic) {
+        const summary = topic.querySelector("summary");
+
+        if (
+            summary &&
+            completed.includes(summary.textContent.trim())
+        ) {
+            done++;
+        }
+    });
+
+    const percentage = total
+        ? Math.round(done / total * 100)
+        : 0;
+
+    document.getElementById("topicTotal").textContent = total;
+
+    document.getElementById("completedTotal").textContent = done;
+
+    document.getElementById("progressPercentage").textContent =
+        percentage + "%";
+
+    document.getElementById("progressLabel").textContent =
+        done + " of " + total + " topics completed";
+
+    document.getElementById("progressFill").style.width =
+        percentage + "%";
+}
+
+// Smart search
+function sr() {
+    const query = search.value.trim().toLowerCase();
+
+    const tabs = document.querySelectorAll(".tab");
+
+    let found = 0;
+
+    tabs.forEach(function(tab) {
+        const topics = tab.querySelectorAll("details");
+
+        let tabHasMatch = false;
+
+        topics.forEach(function(topic) {
+            const matches =
+                topic.textContent.toLowerCase().includes(query);
+
+            topic.style.display = matches ? "" : "none";
+
+            if (query && matches) {
+                topic.open = true;
+                tabHasMatch = true;
+                found++;
+            }
+        });
+
+        if (query) {
+            tab.classList.toggle("on", tabHasMatch);
+        }
+    });
+
+    if (query) {
+        nv.querySelectorAll("button").forEach(function(button) {
+            button.classList.remove("on");
+        });
+
+        const previous = document.getElementById("searchResult");
+
+        if (previous) previous.remove();
+
+        const result = document.createElement("p");
+
+        result.id = "searchResult";
+        result.className = "search-hint";
+        result.textContent = found
+            ? found + " matching topic(s) found."
+            : "No matching topics found.";
+
+        nv.insertAdjacentElement("afterend", result);
+
+    } else {
+        const previous = document.getElementById("searchResult");
+
+        if (previous) previous.remove();
+
+        document.querySelectorAll(".tab details").forEach(function(topic) {
+            topic.style.display = "";
+        });
+
+        const activeButton = Array.from(
+            nv.querySelectorAll("button")
+        ).find(function(button, index) {
+            return N[index][1] === activeTab;
+        });
+
+        go(activeTab, activeButton);
+    }
+}
+
+// Surprise me
+function surpriseMe() {
+    search.value = "";
+    sr();
+
+    const topics = Array.from(
+        document.querySelectorAll(".tab details")
+    );
+
+    const completed = getCompleted();
+
+    const unfinished = topics.filter(function(topic) {
+        const summary = topic.querySelector("summary");
+
+        return summary &&
+            !completed.includes(summary.textContent.trim());
+    });
+
+    const available = unfinished.length ? unfinished : topics;
+
+    if (!available.length) {
+        alert("No study topics found.");
+        return;
+    }
+
+    const selected = available[
+        Math.floor(Math.random() * available.length)
+    ];
+
+    const tab = selected.closest(".tab");
+
+    const index = N.findIndex(function(item) {
+        return item[1] === tab.id;
+    });
+
+    go(tab.id, nv.querySelectorAll("button")[index]);
+
+    selected.open = true;
+
+    selected.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+    selected.classList.add("topic-highlight");
+
+    setTimeout(function() {
+        selected.classList.remove("topic-highlight");
+    }, 1800);
+}
+
+// Focus mode
+function toggleFocus() {
+    document.body.classList.toggle("focus-mode");
+
+    const enabled = document.body.classList.contains("focus-mode");
+
+    document.getElementById("focusButton").textContent =
+        enabled ? "✕ Exit focus mode" : "◉ Focus mode";
+}
+
+// Theme switch
+function toggleTheme() {
+    const root = document.documentElement;
+
+    let current = root.dataset.theme;
+
+    if (!current) {
+        current = window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+    }
+
+    const next = current === "dark" ? "light" : "dark";
+
+    root.dataset.theme = next;
+
+    try {
+        localStorage.setItem("dbmsTheme", next);
+    } catch (error) {}
+}
+
+// Reset progress
+function resetProgress() {
+    if (!confirm("Reset all your DBMS learning progress?")) return;
+
+    saveCompleted([]);
+
+    document.querySelectorAll(".tab details").forEach(function(topic) {
+        topic.classList.remove("is-completed");
+
+        const button = topic.querySelector(".done-button");
+
+        if (button) {
+            button.classList.remove("completed");
+            button.textContent = "Mark as learned";
+        }
+    });
+
+    updateProgress();
+}
+
+// Button actions
+document.getElementById("surpriseButton")
+    .addEventListener("click", surpriseMe);
+
+document.getElementById("focusButton")
+    .addEventListener("click", toggleFocus);
+
+document.getElementById("themeButton")
+    .addEventListener("click", toggleTheme);
+
+document.getElementById("resetButton")
+    .addEventListener("click", resetProgress);
+
+search.addEventListener("input", sr);
+
+// Restore previously selected theme
+try {
+    const savedTheme = localStorage.getItem("dbmsTheme");
+
+    if (savedTheme === "dark" || savedTheme === "light") {
+        document.documentElement.dataset.theme = savedTheme;
+    }
+} catch (error) {}
+
+// Start the study hub
+initializeTopics();
+
 </script></body></html>
