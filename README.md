@@ -1,1 +1,1 @@
-# Sysyrm Design
+# System Design
